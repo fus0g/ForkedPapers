@@ -24,6 +24,8 @@ blueprint_sources = [
   'pps-sidebar-thumbnails.blp',
   'pps-sidebar.blp',
   'pps-window.blp',
+  'pps-flyreader-settings-dialog.blp',
+  'pps-library-view.blp',
 ]
 
 blueprint_output = []

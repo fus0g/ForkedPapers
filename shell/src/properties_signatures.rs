@@ -62,7 +62,7 @@ mod imp {
                                     {
                                         let signature_index: usize = *signature_index_ptr.as_ptr();
                                         if signature_index
-                                            != obj.signers_drop_down.selected().try_into().unwrap()
+                                            != (obj.signers_drop_down.selected() as usize)
                                         {
                                             return false;
                                         }
@@ -106,7 +106,7 @@ mod imp {
                                     {
                                         let signature_index: usize = *signature_index_ptr.as_ptr();
                                         if signature_index
-                                            != obj.signers_drop_down.selected().try_into().unwrap()
+                                            != (obj.signers_drop_down.selected() as usize)
                                         {
                                             return false;
                                         }
