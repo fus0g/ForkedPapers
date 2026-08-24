@@ -194,6 +194,13 @@ template $PpsDocumentView: Adw.BreakpointBin {
         Adw.WindowTitle {}
 
         [start]
+        Button library_back_button {
+          icon-name: "go-previous-symbolic";
+          action-name: "win.back-to-library";
+          tooltip-text: _("Back to Library");
+        }
+
+        [start]
         ToggleButton sidebar_button {
           icon-name: "sidebar-show-symbolic";
           action-name: "doc.show-sidebar";

@@ -1,0 +1,131 @@
+{
+    "app-id": "org.gnome.Papers.Devel",
+    "runtime": "org.gnome.Platform",
+    "runtime-version": "50",
+    "sdk": "org.gnome.Sdk",
+    "sdk-extensions": [
+        "org.freedesktop.Sdk.Extension.rust-stable"
+    ],
+    "command": "papers",
+    "tags": [
+        "devel"
+    ],
+    "copy-icon": true,
+    "finish-args": [
+        "--share=ipc",
+        "--share=network",
+        "--socket=fallback-x11",
+        "--device=dri",
+        "--socket=wayland",
+        "--socket=pulseaudio",
+        "--talk-name=org.gtk.vfs.*",
+        "--filesystem=home",
+        "--filesystem=/media:ro",
+        "--filesystem=/run/media:ro",
+        "--filesystem=xdg-run/gvfsd",
+        "--filesystem=xdg-run/gvfs",
+        "--filesystem=xdg-config/flyreader:create",
+        "--filesystem=xdg-data/flyreader:create",
+        "--env=G_DEBUG=fatal-criticals"
+    ],
+    "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin:",
+        "build-args": [
+            "--share=network"
+        ],
+        "cflags": "-O2 -g",
+        "cxxflags": "-O2 -g",
+        "env": {
+            "V": "1"
+        }
+    },
+    "cleanup": [
+        "/include",
+        "/lib/pkgconfig",
+        "/share/pkgconfig",
+        "/share/aclocal",
+        "/man",
+        "/share/man",
+        "/share/gtk-doc",
+        "/share/vala",
+        "*.la",
+        "*.a"
+    ],
+    "modules": [
+        {
+            "name": "popplerdata",
+            "no-autogen": true,
+            "make-install-args": [
+                "prefix=/app"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.freedesktop.org/poppler/poppler-data.git",
+                    "branch": "master"
+                }
+            ]
+        },
+        {
+            "name": "poppler",
+            "buildsystem": "cmake-ninja",
+            "config-opts": [
+                "-DCMAKE_INSTALL_LIBDIR=/app/lib",
+                "-DCMAKE_INSTALL_INCLUDEDIR=/app/include",
+                "-DBUILD_GTK_TESTS=OFF",
+                "-DBUILD_CPP_TESTS=OFF",
+                "-DENABLE_CPP=OFF",
+                "-DENABLE_BOOST=OFF",
+                "-DENABLE_GOBJECT_INTROSPECTION=OFF",
+                "-DENABLE_LIBOPENJPEG=openjpeg2",
+                "-DENABLE_QT5=OFF",
+                "-DENABLE_QT6=OFF"
+            ],
+            "cleanup": [
+                "/bin"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.freedesktop.org/poppler/poppler.git",
+                    "branch": "master"
+                }
+            ]
+        },
+        {
+            "name": "exempi",
+            "config-opts": [
+                "--disable-unittest",
+                "--disable-samples"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://gitlab.freedesktop.org/libopenraw/exempi.git",
+                    "tag": "2.6.5",
+                    "commit": "01ed352bbf18c2be2bdbd0125c88901b9db0b9c3"
+                }
+            ]
+        },
+        {
+            "name": "papers",
+            "buildsystem": "meson",
+            "config-opts": [
+                "-Dnautilus=false",
+                "-Dthumbnailer=false",
+                "-Ddocumentation=false",
+                "-Dintrospection=disabled",
+                "-Duser_doc=false",
+                "-Dprofile=devel",
+                "-Dtests=false",
+                "--libdir=/app/lib"
+            ],
+            "sources": [
+                {
+                    "type": "dir",
+                    "path": "/home/fus0g/Projects/fly_reader/papers"
+                }
+            ]
+        }
+    ]
+}

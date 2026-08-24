@@ -1,0 +1,166 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PpsLibraryView: Adw.Bin {
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar header_bar {
+      [start]
+      Button import_button {
+        icon-name: "document-new-symbolic";
+        tooltip-text: _("Import PDF to Library");
+        clicked => $on_import_clicked() swapped;
+      }
+
+      [start]
+      Box sync_box {
+        spacing: 6;
+
+        Button sync_button {
+          icon-name: "view-refresh-symbolic";
+          tooltip-text: _("Sync with Google Drive");
+          clicked => $on_sync_clicked() swapped;
+        }
+
+        Spinner sync_spinner {
+          spinning: false;
+          visible: false;
+        }
+      }
+
+      [title]
+      Adw.WindowTitle window_title {
+        title: _("Papers Library");
+        subtitle: _("Cloud Sync");
+      }
+
+      [end]
+      MenuButton {
+        icon-name: "open-menu-symbolic";
+        tooltip-text: _("Main Menu");
+        menu-model: library_menu;
+        primary: true;
+      }
+
+      [end]
+      Button settings_button {
+        icon-name: "emblem-shared-symbolic";
+        tooltip-text: _("Google Drive Settings");
+        clicked => $on_settings_clicked() swapped;
+      }
+
+      [end]
+      ToggleButton filter_downloaded_button {
+        icon-name: "folder-download-symbolic";
+        tooltip-text: _("Show only downloaded books");
+        toggled => $on_filter_toggled() swapped;
+      }
+
+      [end]
+      SearchEntry search_entry {
+        placeholder-text: _("Search books…");
+        search-changed => $on_search_changed() swapped;
+      }
+    }
+
+    content: Stack view_stack {
+      transition-type: crossfade;
+
+      StackPage {
+        name: "books";
+
+        child: ScrolledWindow {
+          hscrollbar-policy: never;
+          vscrollbar-policy: automatic;
+
+          Adw.Clamp {
+            maximum-size: 1200;
+            tightening-threshold: 900;
+
+            FlowBox flow_box {
+              selection-mode: none;
+              homogeneous: false;
+              max-children-per-line: 6;
+              min-children-per-line: 1;
+              row-spacing: 20;
+              column-spacing: 20;
+              margin-top: 24;
+              margin-bottom: 32;
+              margin-start: 24;
+              margin-end: 24;
+              halign: fill;
+              valign: start;
+            }
+          }
+        };
+      }
+
+      StackPage {
+        name: "empty";
+
+        child: Adw.StatusPage empty_page {
+          icon-name: "x-office-document-symbolic";
+          title: _("Your Library is Empty");
+          description: _("Import PDF files or connect your Google Drive account to sync across devices.");
+
+          child: Box {
+            orientation: horizontal;
+            spacing: 12;
+            halign: center;
+
+            Button import_empty_button {
+              label: _("Import PDF…");
+              clicked => $on_import_clicked() swapped;
+
+              styles [
+                "suggested-action",
+                "pill",
+              ]
+            }
+
+            Button connect_empty_button {
+              label: _("Connect Google Drive");
+              clicked => $on_settings_clicked() swapped;
+
+              styles [
+                "pill",
+              ]
+            }
+          };
+        };
+      }
+    };
+  }
+
+  DropTarget {
+    formats: "GdkFileList";
+    actions: copy;
+    drop => $on_file_dropped() swapped;
+  }
+}
+
+menu library_menu {
+  section {
+    item {
+      label: _("_Google Drive Settings…");
+      action: "win.flyreader-settings";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Keyboard Shortcuts");
+      action: "app.shortcuts";
+    }
+
+    item {
+      label: _("_Help");
+      action: "app.help";
+    }
+
+    item {
+      label: _("_About Document Viewer");
+      action: "app.about";
+    }
+  }
+}

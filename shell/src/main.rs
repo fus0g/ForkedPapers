@@ -12,7 +12,10 @@ mod deps;
 mod document_view;
 mod file_monitor;
 mod find_sidebar;
+mod flyreader;
+mod flyreader_settings_dialog;
 mod ink_transformation;
+mod library_view;
 #[cfg(feature = "with-keyring")]
 mod keyring;
 mod loader_view;

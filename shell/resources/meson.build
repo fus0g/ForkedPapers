@@ -27,6 +27,8 @@ blueprint_sources = [
   'pps-sign-manually-dialog.blp',
   'pps-visual-signature-chooser.blp',
   'pps-window.blp',
+  'pps-flyreader-settings-dialog.blp',
+  'pps-library-view.blp',
 ]
 
 blueprint_output = []

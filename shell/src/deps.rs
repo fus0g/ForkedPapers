@@ -67,3 +67,5 @@ pub use crate::sidebar_page::{PpsSidebarPage, PpsSidebarPageExt, PpsSidebarPageI
 pub use crate::sidebar_thumbnails::PpsSidebarThumbnails;
 pub use crate::thumbnail_item::PpsThumbnailItem;
 pub use crate::window::PpsWindow;
+pub use crate::library_view::PpsLibraryView;
+pub use crate::flyreader_settings_dialog::PpsFlyreaderSettingsDialog;

@@ -1,0 +1,109 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PpsFlyreaderSettingsDialog: Adw.PreferencesDialog {
+  title: _("Google Drive Sync");
+  content-width: 500;
+  content-height: 480;
+
+  Adw.PreferencesPage {
+    title: _("Google Drive");
+    icon-name: "emblem-shared-symbolic";
+
+    Adw.PreferencesGroup {
+      title: _("Account and Connection");
+      description: _("Connect your Google Drive account to sync books and reading progress across all your devices.");
+
+      Adw.ActionRow status_row {
+        title: _("Status");
+        subtitle: _("Not connected");
+
+        [prefix]
+        Image status_icon {
+          icon-name: "network-offline-symbolic";
+          pixel-size: 24;
+        }
+
+        [suffix]
+        Button sign_in_button {
+          valign: center;
+          label: _("Sign In");
+          clicked => $on_sign_in_clicked() swapped;
+
+          styles [
+            "suggested-action",
+            "pill",
+          ]
+        }
+
+        [suffix]
+        Button disconnect_button {
+          valign: center;
+          label: _("Disconnect");
+          visible: false;
+          clicked => $on_disconnect_clicked() swapped;
+
+          styles [
+            "destructive-action",
+            "pill",
+          ]
+        }
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("OAuth Credentials");
+      description: _("Configure your Google Cloud OAuth 2.0 Desktop credentials. Use port 51854 for loopback redirect.");
+
+      Adw.EntryRow client_id_row {
+        title: _("Client ID");
+      }
+
+      Adw.PasswordEntryRow client_secret_row {
+        title: _("Client Secret");
+      }
+
+      Adw.ActionRow {
+        title: _("Save Credentials");
+
+        [suffix]
+        Button save_credentials_button {
+          valign: center;
+          label: _("Save");
+          clicked => $on_save_credentials_clicked() swapped;
+
+          styles [
+            "pill",
+          ]
+        }
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Synchronization");
+
+      Adw.ActionRow sync_row {
+        title: _("Sync Library Now");
+        subtitle: _("Sync books, progress, and download changes");
+
+        [suffix]
+        Spinner sync_spinner {
+          valign: center;
+          spinning: false;
+          visible: false;
+        }
+
+        [suffix]
+        Button sync_now_button {
+          valign: center;
+          label: _("Sync Now");
+          clicked => $on_sync_now_clicked() swapped;
+
+          styles [
+            "pill",
+          ]
+        }
+      }
+    }
+  }
+}

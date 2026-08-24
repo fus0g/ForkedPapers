@@ -29,6 +29,8 @@
     <file alias="ui/signature-drawing-widget.ui" compressed="true" preprocess="xml-stripblanks">pps-signature-drawing-widget.ui</file>
     <file alias="ui/sign-manually-dialog.ui" compressed="true" preprocess="xml-stripblanks">pps-sign-manually-dialog.ui</file>
     <file alias="ui/visual-signature-chooser.ui" compressed="true" preprocess="xml-stripblanks">pps-visual-signature-chooser.ui</file>
+    <file alias="ui/flyreader-settings-dialog.ui" compressed="true" preprocess="xml-stripblanks">pps-flyreader-settings-dialog.ui</file>
+    <file alias="ui/library-view.ui" compressed="true" preprocess="xml-stripblanks">pps-library-view.ui</file>
     <file alias="metainfo.xml" preprocess="xml-stripblanks">@APP_ID@.metainfo.xml</file>
   </gresource>
   <gresource prefix="/org/gnome/papers/icons/scalable/apps">

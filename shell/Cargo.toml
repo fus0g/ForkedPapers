@@ -29,8 +29,12 @@ futures = "0.3"
 git-version = "0.3"
 formatx = "0.2"
 ink-stroke-modeler-rs = { version = "0.1" }
-image.workspace = true
+image = { workspace = true }
 imageproc = "0.26"
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "blocking", "rustls-tls"] }
+url = "2.5"
+dirs = "5.0"
+async-channel = "2.3"
 
 [dependencies.oo7]
 version = "0.6"

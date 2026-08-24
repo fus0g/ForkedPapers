@@ -38,6 +38,8 @@ mod imp {
         #[template_child]
         pub(super) stack: TemplateChild<adw::ViewStack>,
         #[template_child]
+        pub(super) library_view: TemplateChild<crate::library_view::PpsLibraryView>,
+        #[template_child]
         pub(super) loader_view: TemplateChild<PpsLoaderView>,
         #[template_child]
         pub(super) error_page: TemplateChild<adw::StatusPage>,
@@ -57,6 +59,8 @@ mod imp {
         pub(super) error_alert: TemplateChild<adw::AlertDialog>,
 
         pub(super) mode: Cell<WindowRunMode>,
+        pub(super) current_library_book_id: RefCell<Option<String>>,
+        pub(super) page_changed_handler_id: RefCell<Option<glib::SignalHandlerId>>,
 
         pub(super) display_name: RefCell<String>,
         pub(super) edit_name: RefCell<String>,
@@ -93,6 +97,8 @@ mod imp {
             papers_view::ViewPresentation::ensure_type();
             PpsPasswordView::ensure_type();
             PpsLoaderView::ensure_type();
+            crate::library_view::PpsLibraryView::ensure_type();
+            crate::flyreader_settings_dialog::PpsFlyreaderSettingsDialog::ensure_type();
 
             klass.bind_template();
             klass.bind_template_callbacks();
@@ -113,6 +119,15 @@ mod imp {
             }
 
             self.setup_actions();
+
+            let window = self.obj().clone();
+            self.library_view.connect_closure(
+                "open-book",
+                false,
+                glib::closure_local!(move |_: &crate::library_view::PpsLibraryView, file: gio::File, page: u32, book_id: String| {
+                    window.open_library_book(&file, page, &book_id);
+                }),
+            );
 
             self.obj()
                 .change_action_state("night-mode", &self.settings.boolean("night-mode").into());
@@ -180,7 +195,7 @@ mod imp {
             }
         }
 
-        fn set_mode(&self, mode: WindowRunMode) {
+        pub(super) fn set_mode(&self, mode: WindowRunMode) {
             if self.mode.get() == mode {
                 return;
             }
@@ -437,6 +452,25 @@ mod imp {
                         self,
                         move |_, _, _| {
                             obj.cmd_presentation();
+                        }
+                    ))
+                    .build(),
+                gio::ActionEntryBuilder::new("back-to-library")
+                    .activate(glib::clone!(
+                        #[weak(rename_to = obj)]
+                        self,
+                        move |_, _, _| {
+                            obj.obj().back_to_library();
+                        }
+                    ))
+                    .build(),
+                gio::ActionEntryBuilder::new("flyreader-settings")
+                    .activate(glib::clone!(
+                        #[weak(rename_to = obj)]
+                        self,
+                        move |_, _, _| {
+                            let dialog = crate::flyreader_settings_dialog::PpsFlyreaderSettingsDialog::new();
+                            dialog.present(Some(obj.obj().as_ref()));
                         }
                     ))
                     .build(),
@@ -933,6 +967,42 @@ mod imp {
                             }
 
                             obj.clear_load_job();
+
+                            // Connect progress tracking for library books
+                            if let Some(old_id) = obj.page_changed_handler_id.take() {
+                                obj.document_view.model().disconnect(old_id);
+                            }
+                            let cur_book_id = obj.current_library_book_id.borrow().clone();
+                            if let Some(book_id) = cur_book_id {
+                                let handler_id = obj.document_view.model().connect_page_changed(glib::clone!(
+                                    #[weak(rename_to = _win_obj)]
+                                    obj,
+                                    #[strong]
+                                    book_id,
+                                    move |_, _, new_page| {
+                                        let progress = format!("page:{}", new_page + 1);
+                                        let now = crate::flyreader::current_time_ms();
+                                        if let Ok(mut db) = crate::flyreader::load_library_db() {
+                                            if let Some(b) = db.books.get_mut(&book_id) {
+                                                b.progress = progress.clone();
+                                                b.last_read = now;
+                                                let _ = crate::flyreader::save_library_db(&db);
+                                            }
+                                        }
+
+                                        if !book_id.starts_with("local_") {
+                                            let bid = book_id.clone();
+                                            let prog = progress.clone();
+                                            std::thread::spawn(move || {
+                                                if let Ok(token) = crate::flyreader::get_valid_token() {
+                                                    let _ = crate::flyreader::update_gdrive_properties(&token, &bid, &prog, now);
+                                                }
+                                            });
+                                        }
+                                    }
+                                ));
+                                obj.page_changed_handler_id.replace(Some(handler_id));
+                            }
                         }
                         Err(e) => {
                             glib::spawn_future_local(glib::clone!(
@@ -1331,6 +1401,21 @@ impl PpsWindow {
     ) {
         self.imp()
             .open_copy(metadata, dest, display_name, edit_name);
+    }
+
+    pub fn open_library_book(&self, file: &gio::File, page: u32, book_id: &str) {
+        *self.imp().current_library_book_id.borrow_mut() = Some(book_id.to_string());
+        let dest = if page > 0 {
+            Some(papers_document::LinkDest::new_page((page - 1) as i32))
+        } else {
+            None
+        };
+        self.open(file, dest.as_ref(), Some(WindowRunMode::Normal));
+    }
+
+    pub fn back_to_library(&self) {
+        self.imp().set_mode(WindowRunMode::StartView);
+        self.imp().library_view.refresh_library();
     }
 }
 
